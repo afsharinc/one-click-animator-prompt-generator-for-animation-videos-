@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OneClick Animator Prompt</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #f472b6;
+            /* Pink-400 */
+            --secondary: #818cf8;
+            /* Indigo-400 */
+            --accent: #2dd4bf;
+            /* Teal-400 */
+            --bg-dark: #0f172a;
+            --panel-bg: rgba(30, 41, 59, 0.7);
+            --border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(244, 114, 182, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(129, 140, 248, 0.15) 0%, transparent 40%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        /* Utilities */
+        .glass {
+            background: var(--panel-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border: none;
+            padding: 1rem 3rem;
+            font-size: 1.25rem;
+            box-shadow: 0 4px 15px rgba(244, 114, 182, 0.4);
+        }
+
+        .btn-primary:hover {
+            opacity: 0.95;
+            box-shadow: 0 6px 20px rgba(244, 114, 182, 0.6);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        .btn-active {
+            background: var(--accent);
+            color: #0f172a;
+            border-color: var(--accent);
+        }
+
+        .btn-active:hover {
+            background: #14b8a6;
+            /* Teal-500 */
+        }
+
+        /* Layout */
+        .container {
+            max-width: 900px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(to right, #f472b6, #818cf8, #2dd4bf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-weight: 300;
+        }
+
+        /* Controls Panel */
+        .controls-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            width: 100%;
+            padding: 2rem;
+            align-items: center;
+        }
+
+        .main-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .toggles-row {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .toggle-group {
+            display: flex;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 4px;
+        }
+
+        .toggle-group button {
+            background: transparent;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .toggle-group button.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .checkbox-wrapper input {
+            accent-color: var(--accent);
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Output Area */
+        .output-area {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .concept-title {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-main);
+            min-height: 2rem;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .json-editor {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            background: #0b101e;
+            padding: 1.5rem;
+            border-radius: 16px;
+            overflow: hidden;
+            color: #e2e8f0;
+            line-height: 1.6;
+            height: 150px;
+            border: 1px solid var(--border);
+            position: relative;
+            cursor: pointer;
+            transition: all 0.4s ease;
+        }
+
+        .json-editor::after {
+            content: "👇 Click to view full prompt";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(to bottom, transparent 0%, #0b101e 90%);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 20px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+            pointer-events: none;
+        }
+
+        .json-editor.expanded {
+            height: 600px;
+            overflow-y: auto;
+            border-color: var(--secondary);
+        }
+
+        .json-editor.expanded::after {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Syntax Highlighting */
+        .key {
+            color: #f472b6;
+        }
+
+        /* Pink */
+        .string {
+            color: #a5f3fc;
+        }
+
+        /* Cyan */
+        .number {
+            color: #fcd34d;
+        }
+
+        /* Amber */
+        .boolean {
+            color: #c084fc;
+        }
+
+        /* Purple */
+        .null {
+            color: #94a3b8;
+        }
+
+        /* Slate */
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .toggles-row {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .toggle-group {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+    <style>
+        /* --- MODALS --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal {
+            background: #1e293b;
+            border: 1px solid var(--border);
+            padding: 2rem;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+
+        .modal h2 {
+            margin-bottom: 1rem;
+            color: var(--text-main);
+            font-size: 1.5rem;
+        }
+
+        .modal p {
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border-color: rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.3);
+        }
+
+        /* --- MOBILE RESPONSIVENESS --- */
+        @media (max-width: 600px) {
+            body {
+                padding: 1rem;
+            }
+
+            .container {
+                gap: 1rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .controls-panel {
+                padding: 1.5rem;
+                gap: 1rem;
+            }
+
+            .main-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .btn-primary {
+                width: 100%;
+                justify-content: center;
+                padding: 0.75rem;
+            }
+
+            .main-actions>div {
+                display: flex;
+                width: 100%;
+                gap: 0.5rem;
+            }
+
+            .main-actions>div>button {
+                flex: 1;
+                justify-content: center;
+            }
+
+            .toggles-row {
+                flex-direction: column;
+                width: 100%;
+                gap: 0.75rem;
+            }
+
+            .toggle-group {
+                width: 100%;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                /* Handle many items like FPS */
+            }
+
+            .toggle-group button {
+                flex: 1;
+                text-align: center;
+                padding: 0.5rem 0.2rem;
+                font-size: 0.85rem;
+            }
+
+            #fps-toggles {
+                justify-content: center;
+            }
+
+            /* Ensure input fields don't break layout */
+            #fps-input,
+            #duration-input {
+                width: 40px !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1>OneClick Animator</h1>
+            <div class="subtitle">Instant Disney-style Cinematic Prompts</div>
+        </header>
+
+        <div class="glass controls-panel">
+            <div class="main-actions">
+                <button class="btn btn-primary" id="btn-random">🎲 Random</button>
+                <div style="display: flex; gap: 0.5rem;">
+                    <button class="btn" id="btn-copy">📋 Copy JSON</button>
+                    <button class="btn" id="btn-download">💾 Download</button>
+                </div>
+            </div>
+
+            <div class="toggles-row">
+                <!-- Aspect Ratio -->
+                <div class="toggle-group" id="aspect-toggles">
+                    <button data-val="9:16">9:16</button>
+                    <button data-val="16:9" class="active">16:9</button>
+                    <button data-val="1:1">1:1</button>
+                </div>
+
+                <!-- Quality -->
+                <div class="toggle-group" id="quality-toggles">
+                    <button data-val="1080p">1080p</button>
+                    <button data-val="4k" class="active">4K</button>
+                </div>
+
+                <!-- FPS -->
+                <div class="toggle-group" id="fps-toggles">
+                    <button data-val="24">24</button>
+                    <button data-val="60" class="active">60</button>
+                    <button data-val="90">90</button>
+                    <button data-val="120">120</button>
+                    <input type="number" id="fps-input" placeholder="FPS"
+                        style="background: transparent; border: none; border-left: 1px solid var(--border); 
+                                  color: var(--text-main); width: 50px; padding: 4px; text-align: center; font-family: inherit; outline: none; margin-left: 4px;"
+                        title="Custom FPS">
+                </div>
+
+                <!-- Duration -->
+                <div class="toggle-group" style="display: flex; align-items: center; gap: 0.5rem; padding: 4px 12px;">
+                    <label style="color: var(--text-muted); font-size: 0.9rem;">Secs</label>
+                    <input type="number" id="duration-input" value="8" min="1" max="60"
+                        style="background: transparent; border: 1px solid var(--border); border-radius: 6px; 
+                                  color: var(--text-main); width: 50px; padding: 4px; text-align: center; font-family: inherit;">
+                </div>
+
+                <!-- Mood Intensity -->
+                <div class="toggle-group" id="mood-toggles">
+                    <button data-val="Calm">Calm</button>
+                    <button data-val="Energetic" class="active">Energetic</button>
+                    <button data-val="Chaotic">Chaotic</button>
+                </div>
+
+                <!-- Audio -->
+                <div class="toggle-group" id="audio-toggles">
+                    <button data-val="false">No Audio</button>
+                    <button data-val="true" class="active">Audio On</button>
+                </div>
+
+                <!-- Audience -->
+                <div class="toggle-group" id="audience-toggles">
+                    <button data-val="Kids" class="active">Kids</button>
+                    <button data-val="Adults">Adults</button>
+                </div>
+
+                <!-- Output Format -->
+                <div class="toggle-group" id="format-toggles">
+                    <button data-val="json" class="active">{ JSON }</button>
+                    <button data-val="text">Abc Text</button>
+                </div>
+            </div>
+
+            <!-- Removed strict safety checkbox, handled by Audience toggle -->
+        </div>
+
+        <div class="output-area">
+            <div class="concept-title" id="concept-display">✨ Ready to Imagine</div>
+            <div class="json-editor glass" id="json-preview">
+                <!-- JSON will appear here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    <!-- Age Verification -->
+
+
+    <!-- Download Options -->
+    <div class="modal-overlay" id="modal-download">
+        <div class="modal glass">
+            <h2>💾 Download Format</h2>
+            <p>Choose your preferred format:</p>
+            <div class="modal-actions">
+                <button class="btn" onclick="downloadPrompt('json')">{ JSON }</button>
+                <button class="btn" onclick="downloadPrompt('txt')">📄 .TXT</button>
+            </div>
+            <div style="margin-top: 1rem;">
+                <button class="btn btn-sm" onclick="closeModal('modal-download')"
+                    style="width: 100%; justify-content: center;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- GRAMMAR ENGINE ---
+        const GRAMMAR = {
+            // --- CORE STRUCTURES ---
+            "origin": ["#location#", "#character#"],
+
+            // --- LOCATIONS ---
+            "location": [
+                "#loc_adj# #loc_noun#",
+                "#loc_noun# of #loc_noun_abstr#",
+                "#loc_adj# #loc_noun# in #loc_env#"
+            ],
+            "loc_adj": [
+                "floating", "neon-soaked", "cozy", "underwater", "bioluminescent", "steampunk", "victorian", "ancient",
+                "futuristic", "abandoned", "crystalline", "overgrown", "magical", "holographic", "misty", "sun-drenched",
+                "stormy", "quiet", "bustling", "ethereal", "dark", "whimsical", "geometric", "retro", "organic"
+            ],
+            "loc_noun": [
+                "market", "alley", "library", "city", "kingdom", "clocktower", "forest", "ruins", "sky-bridge", "temple",
+                "toy store", "castle", "cavern", "greenhouse", "shop", "ship deck", "village", "arcade", "cave", "station",
+                "waterfall", "cafe", "dojo", "palace", "oasis", "diner", "attic", "laboratory", "observatory", "sanctuary"
+            ],
+            "loc_noun_abstr": [
+                "dreams", "shadows", "light", "time", "crystals", "spirits", "echoes", "stars", "clouds", "gold"
+            ],
+            "loc_env": [
+                "the clouds", "a void", "deep space", "a giant tree", "a snow globe", "a bottle", "a computer simulation",
+                "a dimension of colors", "a stormy sea", "eternal twilight"
+            ],
+
+            // --- TIMES ---
+            "time": [
+                "golden hour", "blue hour", "starry midnight", "high noon", "dawn with fog", "stormy afternoon",
+                "eclipse darkness", "neon night", "warm sunset", "overcast soft light", "magical twilight",
+                "bioluminescent night", "harsh desert sun", "rainy night reflections"
+            ],
+
+            // --- CHARACTERS ---
+            "character_type": [
+                "#char_adj# #char_role#", "#char_role# #char_trait#"
+            ],
+            "char_adj": [
+                "adventurous", "brave", "friendly", "tired", "stoic", "charismatic", "whimsical", "eccentric", "cool",
+                "noble", "focused", "awe-struck", "stealthy", "mysterious", "gentle", "clumsy", "tiny", "giant",
+                "glitchy", "ghostly", "robotic", "shadowy"
+            ],
+            "char_role": [
+                "boy", "girl", "android", "wizard", "detective", "pirate", "fairy", "inventor", "skater", "knight",
+                "cat", "astronaut", "ninja", "explorer", "magician", "gardener", "rabbit", "fox", "spirit", "monk"
+            ],
+            "char_trait": [
+                "with a secret", "from the future", "with magical powers", "looking for home", "on a mission"
+            ],
+
+            // --- WARDROBE ---
+            "wardrobe": [
+                "#wear_adj# #wear_item#", "#wear_item# with #wear_detail#"
+            ],
+            "wear_adj": ["tattered", "shining", "neon", "leathery", "silk", "bulky", "minimalist", "glowing", "floral"],
+            "wear_item": ["cloak", "armor", "jacket", "suit", "robe", "hoodie", "uniform", "dress", "exoskeleton", "tunic"],
+            "wear_detail": ["patches", "gems", "circuits", "embroidery", "straps", "runes", "fur trim", "holograms"],
+
+            // --- VIBE ---
+            "vibe": [
+                "curious", "determined", "helpful", "grumpy", "stoic", "charismatic", "whimsical", "calm", "nervous", "excited"
+            ],
+
+            // --- ACTIONS ---
+            "action_primary": [
+                "#verb_move# #direction#",
+                "#verb_interact# #object#",
+                "#verb_express#",
+                "#verb_skill#"
+            ],
+            "verb_move": ["sprinting", "flying", "drifting", "sneaking", "falling", "skating", "swimming", "floating"],
+            "direction": ["towards camera", "away from danger", "through the air", "into the light", "across the horizon"],
+            "verb_interact": ["holding", "examining", "fixing", "casting spell on", "hacking", "painting", "cooking", "planting"],
+            "object": ["a glowing orb", "an ancient sword", "a holographic map", "a tiny robot", "a magical seed", "a crystal skull"],
+            "verb_express": ["laughing", "crying", "screaming", "meditating", "singing", "dancing", "sleeping"],
+            "verb_skill": ["fighting invisible enemies", "juggling energy balls", "playing a light-instrument", "reading a floating scroll"],
+
+            "action_secondary": [
+                "dodging obstacles", "hair blowing in wind", "glowing with energy", "eyes wide open", "smiling confidently",
+                "looking around nervously", "parrying blows", "typing furiously", "sparks flying", "dust particles floating"
+            ],
+
+            // --- PROPS & DETAILS ---
+            "prop": [
+                "glowing orb", "ancient sword", "holographic map", "magical staff", "floating drone", "steaming noodle bowl",
+                "retro game controller", "crystal skull", "golden compass", "flying skateboard", "enchanted book", "laser pistol"
+            ],
+            "side_character": [
+                "tiny floating dragon", "comedic rusty robot", "hovering jellyfish", "ghostly cat", "chatty parrot",
+                "miniature alien", "living shadow", "bouncing slime"
+            ],
+
+            // --- CINEMATOGRAPHY ---
+            "camera_move": [
+                "dolly-in", "tracking shot", "orbital pan", "crane up", "handheld shake", "zoom crash", "whip pan",
+                "low angle tracking", "bird's eye view", "bullet time rotation"
+            ],
+            "camera_lens": [
+                "18mm wide angle", "24mm cinematic", "35mm standard", "50mm portrait", "85mm telephoto", "anamorphic lens", "macro lens"
+            ],
+            "lighting": [
+                { style: "cinematic", palette: "teal and orange" },
+                { style: "neon noir", palette: "cyan and magenta" },
+                { style: "golden hour", palette: "warm amber and gold" },
+                { style: "pastel dream", palette: "soft pink and baby blue" },
+                { style: "high contrast", palette: "black and white with red accent" },
+                { style: "bioluminescent", palette: "deep blue and glowing green" },
+                { style: "dramatic horror", palette: "dark eerie green" }
+            ],
+
+            // --- ADULT EXTENSIONS (Injectable) ---
+            "adult_theme": [
+                "Cyberpunk Noir", "Gothic Romance", "Steamy Romance", "Gritty Action", "Psychological Thriller", "Dark Fantasy", "Noir Mystery"
+            ],
+            "adult_action": [
+                "sharing a passionate kiss", "in a romantic embrace", "fighting back-to-back", "dancing slowly", "investigating a crime scene", "whispering secrets", "gazing into each other's eyes"
+            ],
+            "adult_mood": ["seductive", "terrifying", "gritty", "passionate", "melancholic", "intense", "romantic"],
+            "mood": [
+                "whimsical", "heroic", "tense", "cozy", "mysterious", "melancholic", "energetic",
+                "romantic", "eerie", "triumphant", "peaceful", "chaotic", "nostalgic", "dreamy"
+            ],
+
+            // --- DUO CHARACTERS (Adult/Romance) ---
+            "duo_characters": [
+                "a rugged boy and a stylish girl", "a prince and a rogue girl", "a cyber-boy and a neon-girl", "two rival spies", "a knight and a sorceress"
+            ],
+
+            // --- TWISTS ---
+            "twist": [
+                "gravity suddenly flips", "object turns into butterflies", "portal opens behind them",
+                "tiny dragon pops out", "background dissolves into code", "sudden rain of confetti",
+                "character duplicates", "everything turns to ice"
+            ]
+        };
+
+        // --- STATE ---
+        const state = {
+            aspect_ratio: "16:9",
+            quality: "4k",
+            fps: 60,
+            duration: 8,
+            mood_intensity: "Energetic",
+            audio_enabled: true,
+            audience: "Kids", // Kids or Adults
+            output_format: "json", // json or text
+            history: [],
+            currentPrompt: null
+        };
+
+        // --- UTILS ---
+        const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+        const prob = (percent) => Math.random() < (percent / 100);
+
+        // Recursive Grammar Expander
+        function expand(template) {
+            // Find tokens like #word#
+            return template.replace(/#([a-zA-Z0-9_]+)#/g, (match, key) => {
+                const list = GRAMMAR[key];
+                if (!list) return match; // If rule not found, keep raw text
+                const selected = pick(list);
+                // Recursively expand selected item
+                return expand(selected);
+            });
+        }
+
+        function generateTitle(subject, location, action) {
+            // Updated title generator for grammar outputs
+            // Strip extra words to keep it punchy
+            const s = subject.split(' ').slice(-1)[0]; // Last word of subject (e.g., "boy", "wizard")
+            const l = location.split(' ').slice(0, 2).join(' '); // First 2 words of location
+
+            const strategies = [
+                `The ${s} of ${l}`,
+                `Project: ${s}`,
+                `${l} Chronicles`,
+                `The ${s}'s Journey`
+            ];
+            return pick(strategies).replace(/\b\w/g, c => c.toUpperCase());
+        }
+
+        // --- GENERATOR LOGIC ---
+        function generatePrompt() {
+            const isAdult = state.audience === "Adults";
+
+            // Adult Injection Logic
+            // If adult, we temporarily push adult rules into grammar or just pick from them directly?
+            // Easier: We construct the template based on audience.
+
+            let genre = "cinematic_3d_animation";
+            let actionTemplate = "#action_primary#";
+            let moodTemplate = "#mood#";
+
+            if (isAdult) {
+                // If adult, chance to pick adult specific themes/actions
+                if (prob(40)) genre = pick(GRAMMAR.adult_theme);
+                if (prob(40)) actionTemplate = pick(GRAMMAR.adult_action);
+                if (prob(40)) moodTemplate = pick(GRAMMAR.adult_mood);
+            }
+
+            // Generate content via Grammar
+            const loc = expand("#location#");
+            const time = expand("#time#");
+
+            let charType = expand("#character_type#");
+            // Adult Mode: Chance for Duo
+            if (isAdult && prob(60)) {
+                charType = expand(pick(GRAMMAR.duo_characters));
+            }
+
+            const charWardrobe = expand("#wardrobe#");
+            const charVibe = expand("#vibe#");
+
+            const actPrimary = expand(actionTemplate);
+            const actSecondary = expand("#action_secondary#");
+
+            const prop = prob(70) ? expand("#prop#") : "";
+            const mood = expand(moodTemplate);
+            const twist = prob(30) ? expand("#twist#") : "none";
+            const sideChar = prob(40) ? expand("#side_character#") : "";
+
+            const camMove = expand("#camera_move#");
+            const lens = expand("#camera_lens#");
+            const light = pick(GRAMMAR.lighting); // kept as object pick
+
+            // Adjust intensity
+            let motion = 50;
+            let contrast = 50;
+            let camEffect = [];
+
+            if (state.mood_intensity === "Calm") {
+                motion = Math.floor(Math.random() * 30) + 10;
+                contrast = 40;
+                camEffect.push("slow motion");
+            } else if (state.mood_intensity === "Energetic") {
+                motion = Math.floor(Math.random() * 40) + 50;
+                contrast = 70;
+                camEffect.push("clean motion blur");
+            } else { // Chaotic
+                motion = Math.floor(Math.random() * 20) + 80;
+                contrast = 90;
+                camEffect.push("dynamic shake", "high chromatic aberration");
+            }
+
+            // Audio Metadata
+            const audioData = {
+                enabled: state.audio_enabled,
+                direction: state.audio_enabled
+                    ? `${state.mood_intensity.toLowerCase()} orchestral score, ${loc.split(' ')[0]} ambience, distinct sfx for ${actPrimary.split(' ')[0]}`
+                    : ""
+            };
+
+            // Aspect Ratio logic
+            const arEffects = [];
+            if (state.aspect_ratio === "2:35:1") arEffects.push("cinematic bars");
+
+            // Base Negative Prompt
+            let negatives = [
+                "lowres", "blurry", "jitter", "text", "watermark", "logo", "jpeg artifacts",
+                "inconsistent style", "motion smear", "flicker", "ghosting",
+                "warped anatomy", "extra limbs", "bad hands", "deformed face"
+            ];
+
+            // Safety Logic
+            let safetyObj = {
+                family_friendly_strict: false,
+                flags: []
+            };
+
+            if (!isAdult) {
+                // Kids mode: Strict safety
+                safetyObj.family_friendly_strict = true;
+                safetyObj.flags = ["no_nudity", "no_gore", "no_hate_symbols", "no_drugs"];
+                negatives.push(
+                    "nudity", "lingerie", "fetish", "explicit", "gore", "blood",
+                    "horror", "scary", "disturbing", "drugs", "violence"
+                );
+            }
+
+            const prompt = {
+                concept: {
+                    title: generateTitle(charType, loc, actPrimary),
+                    logline: `A ${charVibe} ${charType} is ${actPrimary} in a ${loc} at ${time}.`
+                },
+                subject: {
+                    description: charType,
+                    character_type: charType,
+                    age_group: isAdult ? "adult" : "varied",
+                    wardrobe: charWardrobe,
+                    expression: "expressive",
+                    personality_vibe: charVibe
+                },
+                scene: {
+                    location: loc,
+                    time_of_day: time,
+                    environment_details: [prop, "highly detailed textures", "atmospheric depth"],
+                    mood: mood,
+                    side_character: sideChar
+                },
+                action: {
+                    primary: actPrimary,
+                    secondary: actSecondary,
+                    twist: twist,
+                    motion_intensity: motion
+                },
+                camera: {
+                    shot_type: "dynamic",
+                    movement: camMove,
+                    lens: lens,
+                    depth_of_field: true,
+                    effects: [...camEffect, ...arEffects]
+                },
+                lighting: {
+                    style: light.style,
+                    palette: light.palette,
+                    contrast: contrast
+                },
+                audio: audioData,
+                duration_seconds: parseInt(state.duration) || 8, // Use state duration
+                fps: parseInt(state.fps), // Use selected FPS
+                aspect_ratio: state.aspect_ratio,
+                resolution: state.quality,
+                style: {
+                    render_mode: "animation",
+                    genre: genre,
+                    quality_level: 9
+                },
+                animation_world_tags: [
+                    "cinematic_3d", "soft_global_illumination", "subsurface_scattering",
+                    "clean_motion_blur", "pixar_style_render", "volumetric_fog"
+                ],
+                continuity_notes: [
+                    "consistent character design", "no morphing", "stable background", "flicker free"
+                ],
+                negative_prompt: negatives,
+                safety: safetyObj
+            };
+
+            state.currentPrompt = prompt;
+            state.history.unshift(prompt.concept.title);
+            if (state.history.length > 30) state.history.pop();
+
+            render();
+        }
+
+        // --- RENDER ---
+        function render() {
+            const titleEl = document.getElementById('concept-display');
+            const editorEl = document.getElementById('json-preview');
+
+            if (!state.currentPrompt) return;
+
+            // Animate Title
+            titleEl.style.animation = 'none';
+            titleEl.offsetHeight; /* trigger reflow */
+            titleEl.style.animation = 'fadeIn 0.5s ease';
+            titleEl.innerText = state.currentPrompt.concept.title;
+
+            // Render Content
+            if (state.output_format === 'text') {
+                const text = getFormattedText(state.currentPrompt);
+                editorEl.innerHTML = `<pre style="white-space: pre-wrap; font-family: 'Outfit', sans-serif; font-size: 0.95rem;">${text}</pre>`;
+            } else {
+                // JSON Syntax Highlight
+                const json = JSON.stringify(state.currentPrompt, null, 2);
+                const html = json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (match) {
+                    let cls = 'number';
+                    if (/^"/.test(match)) {
+                        if (/:$/.test(match)) {
+                            cls = 'key';
+                        } else {
+                            cls = 'string';
+                        }
+                    } else if (/true|false/.test(match)) {
+                        cls = 'boolean';
+                    } else if (/null/.test(match)) {
+                        cls = 'null';
+                    }
+                    return '<span class="' + cls + '">' + match + '</span>';
+                });
+                editorEl.innerHTML = `<pre>${html}</pre>`;
+            }
+        }
+
+        // --- EVENTS ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Toggles
+            setupToggleGroup('aspect-toggles', (val) => state.aspect_ratio = val);
+            setupToggleGroup('quality-toggles', (val) => state.quality = val);
+
+            // FPS Logic
+            setupToggleGroup('fps-toggles', (val) => {
+                state.fps = val;
+                document.getElementById('fps-input').value = ""; // Clear custom if button clicked
+            });
+            const fpsInput = document.getElementById('fps-input');
+            fpsInput.addEventListener('input', (e) => {
+                state.fps = e.target.value;
+                // Deactivate buttons if typing custom
+                const group = document.getElementById('fps-toggles');
+                group.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+            });
+
+            const durInput = document.getElementById('duration-input');
+            durInput.addEventListener('change', (e) => state.duration = e.target.value);
+            durInput.addEventListener('input', (e) => state.duration = e.target.value);
+
+            setupToggleGroup('mood-toggles', (val) => state.mood_intensity = val);
+            setupToggleGroup('audio-toggles', (val) => state.audio_enabled = (val === 'true'));
+            setupToggleGroup('audience-toggles', (val) => state.audience = val);
+            setupToggleGroup('format-toggles', (val) => {
+                state.output_format = val;
+                render();
+            });
+
+            // Buttons
+            document.getElementById('btn-random').addEventListener('click', generatePrompt);
+
+            let isCopying = false;
+            document.getElementById('btn-copy').addEventListener('click', () => {
+                if (!state.currentPrompt || isCopying) return;
+
+                let textToCopy = "";
+                if (state.output_format === 'text') {
+                    textToCopy = getFormattedText(state.currentPrompt);
+                } else {
+                    textToCopy = JSON.stringify(state.currentPrompt, null, 2);
+                }
+
+                isCopying = true;
+                navigator.clipboard.writeText(textToCopy);
+                const btn = document.getElementById('btn-copy');
+                const originalText = btn.innerText;
+                btn.innerText = "✅ Copied!";
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    isCopying = false;
+                }, 1000);
+            });
+
+            document.getElementById('btn-download').addEventListener('click', () => {
+                if (!state.currentPrompt) return;
+                openModal('modal-download');
+            });
+
+            // Expand JSON preview
+            document.getElementById('json-preview').addEventListener('click', function () {
+                this.classList.toggle('expanded');
+            });
+
+            // Init
+            generatePrompt();
+        });
+
+        // --- MODAL & LOGIC HANDLERS ---
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+
+
+        function getFormattedText(p) {
+            // Generating a linear "image generator style" prompt
+            const segments = [
+                p.concept.logline,
+                `Appearance: ${p.subject.wardrobe}`,
+                `Environment: ${p.scene.environment_details.join(", ")}`,
+                `Action Details: ${p.action.secondary}`,
+                `Style: ${p.style.genre}`,
+                `Tech: ${p.animation_world_tags.join(", ")}`,
+                `Camera: ${p.camera.movement}, ${p.camera.lens}, ${p.camera.effects.join(", ")}`,
+                `Lighting: ${p.lighting.style}, ${p.lighting.palette}`,
+                `Mood: ${p.scene.mood}`
+            ];
+
+            // Join with periods for a cohesive paragraph
+            return segments.filter(s => s && s.trim() !== "").join(". ") + ".";
+        }
+
+        function downloadPrompt(format) {
+            if (!state.currentPrompt) return;
+
+            let content = "";
+            let mime = "";
+            let ext = "";
+
+            if (format === 'json') {
+                content = JSON.stringify(state.currentPrompt, null, 2);
+                mime = "text/json";
+                ext = "json";
+            } else {
+                content = getFormattedText(state.currentPrompt);
+                mime = "text/plain";
+                ext = "txt";
+            }
+
+            const dataStr = "data:" + mime + ";charset=utf-8," + encodeURIComponent(content);
+            const anchor = document.createElement('a');
+            anchor.href = dataStr;
+            const ts = new Date().toISOString().replace(/[:.]/g, "-");
+            anchor.download = `prompt_${ext}_${ts}.${ext}`;
+            anchor.click();
+
+            closeModal('modal-download');
+        }
+
+
+        function setupToggleGroup(id, onChange) {
+            const group = document.getElementById(id);
+            const btns = group.querySelectorAll('button');
+            btns.forEach(btn => {
+                btn.addEventListener('click', () => {
+
+                    btns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    onChange(btn.getAttribute('data-val'));
+                });
+            });
+        }
+    </script>
+</body>
+
+</html>
